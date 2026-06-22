@@ -2,14 +2,25 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# ⚠️ IMPORTANT : en production tu peux changer plus tard
 SECRET_KEY = 'django-insecure-&*(9%#9*i$mcudm(v@iz3f_sw+38npt0yas$&vyb0!tv5-76fr'
 
-# ⚠️ EN PRODUCTION TU PEUX METTRE False PLUS TARD
+# ======================
+# DEBUG (LOCAL = True / PRODUCTION = False)
+# ======================
 DEBUG = True
 
-# IMPORTANT POUR RAILWAY
+# ======================
+# ALLOWED HOSTS
+# ======================
 ALLOWED_HOSTS = ["*"]
 
+# ======================
+# CSRF (RAILWAY)
+# ======================
+CSRF_TRUSTED_ORIGINS = [
+    "https://gasenyi-city-production.up.railway.app",
+]
 
 # ======================
 # APPLICATIONS
@@ -24,14 +35,13 @@ INSTALLED_APPS = [
     'club',
 ]
 
-
 # ======================
 # MIDDLEWARE
 # ======================
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
 
-    # 🔥 IMPORTANT POUR RAILWAY (ajoute ceci)
+    # WhiteNoise (important pour Railway)
     'whitenoise.middleware.WhiteNoiseMiddleware',
 
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -42,13 +52,8 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-
 ROOT_URLCONF = 'gasenyi_city.urls'
 
-
-# ======================
-# TEMPLATES
-# ======================
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -64,13 +69,8 @@ TEMPLATES = [
     },
 ]
 
-
 WSGI_APPLICATION = 'gasenyi_city.wsgi.application'
 
-
-# ======================
-# DATABASE
-# ======================
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -78,26 +78,25 @@ DATABASES = {
     }
 }
 
+AUTH_PASSWORD_VALIDATORS = [
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
+]
 
-# ======================
-# STATIC FILES (IMPORTANT RAILWAY)
-# ======================
+LANGUAGE_CODE = 'fr'
+TIME_ZONE = 'Africa/Bujumbura'
+USE_I18N = True
+USE_TZ = True
+
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# 🔥 IMPORTANT POUR PRODUCTION
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
-
-# ======================
-# MEDIA FILES
-# ======================
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-
-# ======================
-# DEFAULT AUTO FIELD
-# ======================
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
