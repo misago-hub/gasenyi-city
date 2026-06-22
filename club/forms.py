@@ -20,17 +20,14 @@ class UtilisateurForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': 'Nom complet'
             }),
-
             'telephone': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Téléphone'
             }),
-
             'email': forms.EmailInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Email'
             }),
-
             'role': forms.Select(attrs={
                 'class': 'form-select'
             }),
@@ -43,3 +40,11 @@ class UtilisateurForm(forms.ModelForm):
             'role': 'Rôle',
             'password': 'Mot de passe',
         }
+
+    # 🔥 IMPORTANT: sécurité du password
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.set_password(self.cleaned_data["password"])
+        if commit:
+            user.save()
+        return user

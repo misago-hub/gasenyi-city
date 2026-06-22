@@ -44,13 +44,7 @@ def inscription(request):
     if request.method == "POST":
         form = UtilisateurForm(request.POST)
         if form.is_valid():
-            user = form.save(commit=False)
-
-            password = form.cleaned_data.get('password')
-            if password:
-                user.set_password(password)
-
-            user.save()
+            form.save()   # ✅ SIMPLE
             return redirect('login')
     else:
         form = UtilisateurForm()
