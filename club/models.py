@@ -1,4 +1,5 @@
 print("MODELS CHARGÉ OK")
+
 from django.db import models
 from django.utils import timezone
 from django.contrib.auth.hashers import make_password, check_password
@@ -20,6 +21,11 @@ class Utilisateur(models.Model):
     role = models.CharField(max_length=10, choices=ROLE_CHOICES)
 
     password = models.CharField(max_length=255)
+
+    # 🔥 AJOUT IMPORTANT (SANS CHANGER TON SYSTEME)
+    is_validated = models.BooleanField(default=False)   # validation admin
+    is_suspended = models.BooleanField(default=False)   # blocage admin
+
     date_creation = models.DateTimeField(default=timezone.now)
 
     def set_password(self, raw_password):
@@ -39,7 +45,6 @@ class Notification(models.Model):
     titre = models.CharField(max_length=255)
     message = models.TextField()
 
-    # 🔥 AJOUT IMPORTANT
     image = models.ImageField(upload_to='images/', blank=True, null=True)
     document = models.FileField(upload_to='documents/', blank=True, null=True)
     audio = models.FileField(upload_to='audio/', blank=True, null=True)

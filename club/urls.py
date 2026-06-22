@@ -6,17 +6,18 @@ urlpatterns = [
     # PAGES PRINCIPALES
     # ======================
     path('', views.accueil, name='accueil'),
-    path('inscription/', views.inscription, name='inscription'),
-    path('utilisateurs/', views.liste_utilisateurs, name='utilisateurs'),
 
-    # ======================
-    # AUTH
-    # ======================
+    path('inscription/', views.inscription, name='inscription'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
 
     # ======================
-    # DASHBOARD COACH
+    # UTILISATEURS
+    # ======================
+    path('utilisateurs/', views.liste_utilisateurs, name='utilisateurs'),
+
+    # ======================
+    # DASHBOARD
     # ======================
     path('dashboard/', views.dashboard, name='dashboard'),
 
@@ -36,11 +37,32 @@ urlpatterns = [
     ),
 
     # ======================
-    # COMMENTAIRES (IMPORTANT)
+    # COMMENTAIRES
     # ======================
     path(
         'commentaire/<int:notif_id>/',
         views.ajouter_commentaire,
         name='commentaire'
+    ),
+
+    # ======================
+    # 🆕 ADMIN CUSTOM (VALIDATION UTILISATEURS)
+    # ======================
+    path(
+        'admin-utilisateurs-attente/',
+        views.utilisateurs_attente,
+        name='utilisateurs_attente'
+    ),
+
+    path(
+        'valider-utilisateur/<int:user_id>/',
+        views.valider_utilisateur,
+        name='valider_utilisateur'
+    ),
+
+    path(
+        'suspendre-utilisateur/<int:user_id>/',
+        views.suspendre_utilisateur,
+        name='suspendre_utilisateur'
     ),
 ]

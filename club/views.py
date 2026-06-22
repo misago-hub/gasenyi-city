@@ -38,13 +38,21 @@ def accueil(request):
 
 
 # ======================
-# INSCRIPTION (FIXÉ)
+# INSCRIPTION
 # ======================
 def inscription(request):
     if request.method == "POST":
         form = UtilisateurForm(request.POST)
         if form.is_valid():
-            form.save()   # ✅ SIMPLE
+            user = form.save(commit=False)
+
+            # nouveaux utilisateurs non validés
+            user.is_validated = False
+            user.is_suspended = False
+
+            user.set_password(form.cleaned_data['password'])
+            user.save()
+
             return redirect('login')
     else:
         form = UtilisateurForm()
@@ -147,7 +155,7 @@ def voir_notification(request, notif_id, user_id):
 
 
 # ======================
-# LOGIN (FIXÉ)
+# LOGIN (SÉCURISÉ)
 # ======================
 def login_view(request):
     if request.method == "POST":
@@ -164,6 +172,18 @@ def login_view(request):
         if not user.check_password(password):
             return render(request, 'login.html', {
                 'error': 'Mot de passe incorrect'
+            })
+
+        # 🔥 VALIDATION ADMIN
+        if not user.is_validated:
+            return render(request, 'login.html', {
+                'error': 'Compte en attente de validation'
+            })
+
+        # 🔥 SUSPENSION
+        if user.is_suspended:
+            return render(request, 'login.html', {
+                'error': 'Compte suspendu'
             })
 
         request.session['user_id'] = user.id
@@ -208,3 +228,55 @@ def ajouter_commentaire(request, notif_id):
             )
 
     return redirect('accueil')
+
+
+# ======================
+# 🆕 UTILISATEURS EN ATTENTE (ADMIN CUSTOM)
+# ======================
+def utilisateurs_attente(request):
+    if not login_required(request):
+        return redirect('login')
+
+    if not coach_required(request):
+        return redirect('accueil')
+
+    users = Utilisateur.objects.filter(is_validated=False)
+
+    return render(request, 'utilisateurs_attente.html', {
+        'users': users
+    })
+
+
+# ======================
+# 🆕 VALIDER UTILISATEUR
+# ======================
+def valider_utilisateur(request, user_id):
+    if not login_required(request):
+        return redirect('login')
+
+    if not coach_required(request):
+        return redirect('accueil')
+
+    user = get_object_or_404(Utilisateur, id=user_id)
+    user.is_validated = True
+    user.is_suspended = False
+    user.save()
+
+    return redirect('utilisateurs_attente')
+
+
+# ======================
+# 🆕 SUSPENDRE UTILISATEUR
+# ======================
+def suspendre_utilisateur(request, user_id):
+    if not login_required(request):
+        return redirect('login')
+
+    if not coach_required(request):
+        return redirect('accueil')
+
+    user = get_object_or_404(Utilisateur, id=user_id)
+    user.is_suspended = True
+    user.save()
+
+    return redirect('utilisateurs_attente')

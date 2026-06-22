@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Utilisateurs en attente</title>
+
+    <!-- Style simple PRO (sans casser ton design global) -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info {
+            line-height: 1.6;
+        }
+
+        .name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .role {
+            color: #666;
+        }
+
+        .actions a {
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            margin-left: 5px;
+            font-size: 14px;
+        }
+
+        .btn-validate {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .btn-suspend {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-validate:hover {
+            background: #27ae60;
+        }
+
+        .btn-suspend:hover {
+            background: #c0392b;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>👥 Utilisateurs en attente de validation</h2>
+
+    {% for user in users %}
+        <div class="card">
+
+            <div class="info">
+                <div class="name">{{ user.nom }}</div>
+                <div class="role">Rôle : {{ user.role }}</div>
+                <div>Téléphone : {{ user.telephone }}</div>
+                <div>Email : {{ user.email }}</div>
+            </div>
+
+            <div class="actions">
+                <a href="{% url 'valider_utilisateur' user.id %}" class="btn-validate">
+                    ✔ Valider
+                </a>
+
+                <a href="{% url 'suspendre_utilisateur' user.id %}" class="btn-suspend">
+                    ✖ Suspendre
+                </a>
+            </div>
+
+        </div>
+    {% empty %}
+        <div class="empty">
+            Aucun utilisateur en attente 🎉
+        </div>
+    {% endfor %}
+
+</div>
+
+</body>
+</html>
