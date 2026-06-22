@@ -13,7 +13,7 @@ from .forms import UtilisateurForm
 
 
 # ======================
-# 🔐 HELPERS (SECURITE)
+# 🔐 HELPERS
 # ======================
 def login_required(request):
     return request.session.get('user_id') is not None
@@ -24,7 +24,7 @@ def coach_required(request):
 
 
 # ======================
-# ACCUEIL (PUBLIC)
+# ACCUEIL
 # ======================
 def accueil(request):
     notifications = Notification.objects.all().order_by('-id')
@@ -38,7 +38,7 @@ def accueil(request):
 
 
 # ======================
-# INSCRIPTION
+# INSCRIPTION (FIXÉ)
 # ======================
 def inscription(request):
     if request.method == "POST":
@@ -46,9 +46,9 @@ def inscription(request):
         if form.is_valid():
             user = form.save(commit=False)
 
-            # sécurité password
-            if hasattr(form.cleaned_data, 'password'):
-                user.set_password(form.cleaned_data['password'])
+            password = form.cleaned_data.get('password')
+            if password:
+                user.set_password(password)
 
             user.save()
             return redirect('login')
@@ -110,7 +110,7 @@ def presence_absent(request, user_id):
 
 
 # ======================
-# DASHBOARD (COACH ONLY)
+# DASHBOARD
 # ======================
 def dashboard(request):
     if not login_required(request):
@@ -153,25 +153,32 @@ def voir_notification(request, notif_id, user_id):
 
 
 # ======================
-# LOGIN
+# LOGIN (FIXÉ)
 # ======================
 def login_view(request):
     if request.method == "POST":
         nom = request.POST.get('username')
         password = request.POST.get('password')
 
-        user = Utilisateur.objects.filter(nom=nom).first()
+        user = Utilisateur.objects.filter(nom__iexact=nom.strip()).first()
 
         if not user:
-            return render(request, 'login.html', {'error': 'Utilisateur introuvable'})
+            return render(request, 'login.html', {
+                'error': 'Utilisateur introuvable'
+            })
 
         if not user.check_password(password):
-            return render(request, 'login.html', {'error': 'Mot de passe incorrect'})
+            return render(request, 'login.html', {
+                'error': 'Mot de passe incorrect'
+            })
 
         request.session['user_id'] = user.id
         request.session['role'] = user.role
 
-        return redirect('dashboard' if user.role == "coach" else 'accueil')
+        if user.role == "coach":
+            return redirect('dashboard')
+        else:
+            return redirect('accueil')
 
     return render(request, 'login.html')
 
