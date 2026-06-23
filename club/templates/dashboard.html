@@ -1,68 +1,143 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-    <title>Dashboard Gasenyi City</title>
+    <meta charset="UTF-8">
+    <title>Dashboard Admin - Gasenyi City</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f5f6fa;
+        }
+
+        .container {
+            margin-top: 20px;
+        }
+
+        h2, h3 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+    </style>
 </head>
 
-<body class="container mt-4">
+<body>
 
-    <h1 class="text-primary">🏟 Dashboard Gasenyi City</h1>
+<div class="container">
 
-    <hr>
+    <h2>⚙️ DASHBOARD ADMIN - GASENYI CITY</h2>
 
-    <div class="row">
+    <!-- ===================== -->
+    <!-- UTILISATEURS EN ATTENTE -->
+    <!-- ===================== -->
 
-        <div class="col">
-            <div class="alert alert-info">
-                👤 Utilisateurs : {{ total_users }}
-            </div>
-        </div>
+    <h3>⏳ Utilisateurs en attente de validation</h3>
 
-        <div class="col">
-            <div class="alert alert-success">
-                ✔ Présents : {{ total_presence }}
-            </div>
-        </div>
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Nom</th>
+                <th>Rôle</th>
+                <th>Email</th>
+                <th>Téléphone</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
 
-        <div class="col">
-            <div class="alert alert-danger">
-                ❌ Absents : {{ total_absence }}
-            </div>
-        </div>
+        <tbody>
+        {% for u in users_attente %}
+            <tr>
+                <td>{{ u.nom }}</td>
+                <td>{{ u.role }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.telephone }}</td>
 
-    </div>
+                <td>
+                    {% if u.is_validated %}
+                        <span class="text-success">Validé</span>
+                    {% else %}
+                        <span class="text-warning">En attente</span>
+                    {% endif %}
 
-    <hr>
+                    {% if u.is_suspended %}
+                        <br><span class="text-danger">Suspendu</span>
+                    {% endif %}
+                </td>
 
-    <h3>🔔 Notifications</h3>
+                <td>
+                    <a href="/valider-utilisateur/{{ u.id }}/"
+                       class="btn btn-success btn-sm">
+                        ✔ Valider
+                    </a>
 
-    {% for n in notifications %}
-        <div class="alert alert-warning">
-            {{ n.titre }} - {{ n.message }}
-        </div>
-    {% empty %}
-        <p>Aucune notification</p>
-    {% endfor %}
+                    <a href="/suspendre-utilisateur/{{ u.id }}/"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('Suspendre cet utilisateur ?')">
+                        ✖ Suspendre
+                    </a>
+                </td>
+            </tr>
 
-    <hr>
+        {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">
+                    Aucun utilisateur en attente 🎉
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
 
-    <h3>📅 Dernières présences</h3>
+    <!-- ===================== -->
+    <!-- TOUS LES UTILISATEURS -->
+    <!-- ===================== -->
 
-    <ul>
-    {% for p in presences %}
-        <li>
-            {{ p.utilisateur.nom }} - {{ p.statut }}
-        </li>
-    {% empty %}
-        <li>Aucune présence</li>
-    {% endfor %}
-    </ul>
+    <h3 class="mt-5">👥 Tous les utilisateurs</h3>
 
-    <br>
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Nom</th>
+                <th>Rôle</th>
+                <th>Email</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
 
-    <a href="/admin/" class="btn btn-dark">Admin</a>
-    <a href="/utilisateurs/" class="btn btn-primary">Membres</a>
+        <tbody>
+        {% for u in utilisateurs %}
+            <tr>
+                <td>{{ u.nom }}</td>
+                <td>{{ u.role }}</td>
+                <td>{{ u.email }}</td>
+
+                <td>
+                    {% if u.is_suspended %}
+                        <span class="text-danger">Suspendu</span>
+
+                    {% elif u.is_validated %}
+                        <span class="text-success">Actif</span>
+
+                    {% else %}
+                        <span class="text-warning">En attente</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+</div>
 
 </body>
 </html>

@@ -2,67 +2,26 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    # ======================
-    # PAGES PRINCIPALES
-    # ======================
-    path('', views.accueil, name='accueil'),
+path('', views.accueil, name='accueil'),
 
-    path('inscription/', views.inscription, name='inscription'),
-    path('login/', views.login_view, name='login'),
-    path('logout/', views.logout_view, name='logout'),
+path('inscription/', views.inscription, name='inscription'),
 
-    # ======================
-    # UTILISATEURS
-    # ======================
-    path('utilisateurs/', views.liste_utilisateurs, name='utilisateurs'),
+path('login/', views.login_view, name='login'),
+path('logout/', views.logout_view, name='logout'),
 
-    # ======================
-    # DASHBOARD
-    # ======================
-    path('dashboard/', views.dashboard, name='dashboard'),
+path('dashboard/', views.dashboard, name='dashboard'),
 
-    # ======================
-    # PRESENCE
-    # ======================
-    path('presence/<int:user_id>/', views.presence_present, name='presence'),
-    path('absence/<int:user_id>/', views.presence_absent, name='absence'),
+path('utilisateurs/', views.liste_utilisateurs, name='utilisateurs'),
 
-    # ======================
-    # NOTIFICATIONS
-    # ======================
-    path(
-        'notification/<int:notif_id>/<int:user_id>/',
-        views.voir_notification,
-        name='voir_notification'
-    ),
+path('utilisateurs-attente/', views.utilisateurs_attente, name='utilisateurs_attente'),
 
-    # ======================
-    # COMMENTAIRES
-    # ======================
-    path(
-        'commentaire/<int:notif_id>/',
-        views.ajouter_commentaire,
-        name='commentaire'
-    ),
+path('valider-utilisateur/<int:user_id>/', views.valider_utilisateur, name='valider_utilisateur'),
+path('suspendre-utilisateur/<int:user_id>/', views.suspendre_utilisateur, name='suspendre_utilisateur'),
 
-    # ======================
-    # 🆕 ADMIN CUSTOM (VALIDATION UTILISATEURS)
-    # ======================
-    path(
-        'admin-utilisateurs-attente/',
-        views.utilisateurs_attente,
-        name='utilisateurs_attente'
-    ),
+path(
+    'commentaire/<int:notif_id>/',
+    views.ajouter_commentaire,
+    name='ajouter_commentaire'
+),
 
-    path(
-        'valider-utilisateur/<int:user_id>/',
-        views.valider_utilisateur,
-        name='valider_utilisateur'
-    ),
-
-    path(
-        'suspendre-utilisateur/<int:user_id>/',
-        views.suspendre_utilisateur,
-        name='suspendre_utilisateur'
-    ),
 ]
