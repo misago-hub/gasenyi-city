@@ -25,8 +25,14 @@
     <div class="alert alert-success">
         {{ j.nom }} - {{ j.email }}
 
-        <a href="{% url 'presence' j.id %}" class="btn btn-sm btn-primary">✔ Présent</a>
-        <a href="{% url 'absence' j.id %}" class="btn btn-sm btn-danger">✖ Absent</a>
+        <!-- ✔ CORRECTION ICI -->
+        <a href="{% url 'presence_present' j.id %}" class="btn btn-sm btn-primary">
+            ✔ Présent
+        </a>
+
+        <a href="{% url 'presence_absent' j.id %}" class="btn btn-sm btn-danger">
+            ✖ Absent
+        </a>
     </div>
 {% empty %}
     <p>Aucun joueur</p>
