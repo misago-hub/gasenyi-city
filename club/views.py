@@ -17,7 +17,7 @@ from .forms import UtilisateurForm
 # ======================
 def accueil(request):
     notifications = Notification.objects.all().order_by('-id')
-    membres = Utilisateur.objects.all()
+    membres = Utilisateur.objects.filter(is_validated=True)
 
     return render(request, 'accueil.html', {
         'notifications': notifications,
@@ -41,7 +41,7 @@ def inscription(request):
 
             return render(request, 'inscription.html', {
                 'form': UtilisateurForm(),
-                'success': "Inscription réussie. Votre compte est en attente de validation."
+                'success': "Inscription réussie. En attente de validation."
             })
 
     else:
@@ -110,7 +110,7 @@ def liste_utilisateurs(request):
 
 
 # ======================
-# DASHBOARD (FIX IMPORTANT)
+# DASHBOARD COACH (CORRIGÉ)
 # ======================
 def dashboard(request):
     if not request.session.get('user_id'):
@@ -119,14 +119,17 @@ def dashboard(request):
     if request.session.get('role') != 'coach':
         return redirect('accueil')
 
+    users_attente = Utilisateur.objects.filter(
+        is_validated=False,
+        is_suspended=False
+    )
+
     utilisateurs = Utilisateur.objects.all()
-    presences = Presence.objects.all().order_by('-id')
-    notifications = Notification.objects.all().order_by('-id')
 
     return render(request, 'dashboard.html', {
+        'users_attente': users_attente,
         'utilisateurs': utilisateurs,
-        'presences': presences,
-        'notifications': notifications,
+        'total_attente': users_attente.count()
     })
 
 
@@ -198,7 +201,7 @@ def ajouter_commentaire(request, notif_id):
 
 
 # ======================
-# ADMIN UTILISATEURS
+# UTILISATEURS EN ATTENTE (COACH)
 # ======================
 def utilisateurs_attente(request):
     if not request.session.get('user_id'):
@@ -207,11 +210,19 @@ def utilisateurs_attente(request):
     if request.session.get('role') != 'coach':
         return redirect('accueil')
 
-    users = Utilisateur.objects.filter(is_validated=False, is_suspended=False)
+    users = Utilisateur.objects.filter(
+        is_validated=False,
+        is_suspended=False
+    )
 
-    return render(request, 'utilisateurs_attente.html', {'users': users})
+    return render(request, 'utilisateurs_attente.html', {
+        'users': users
+    })
 
 
+# ======================
+# VALIDATION
+# ======================
 def valider_utilisateur(request, user_id):
     user = get_object_or_404(Utilisateur, id=user_id)
     user.is_validated = True
@@ -221,6 +232,9 @@ def valider_utilisateur(request, user_id):
     return redirect('utilisateurs_attente')
 
 
+# ======================
+# SUSPENSION
+# ======================
 def suspendre_utilisateur(request, user_id):
     user = get_object_or_404(Utilisateur, id=user_id)
     user.is_suspended = True
